@@ -1,0 +1,1496 @@
+<!-- Wklej tutaj swój cały kod z obrazka -->
+        <!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>G-WAVE Mobile v5.1.2 +PRO (FINAL)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#020617">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #020617; --surface: #0a0f1a; --surface-raised: #0f172a; --text: #e5e7eb;
+      --text-secondary: #94a3b8; --primary: #10b981; --accent: #38bdf8; --border: #1e293b;
+      --danger: #ef4444; --warning: #f59e0b; --learn: #8b5cf6;
+    }
+    [data-theme="light"] { --bg: #f1f5f9; --surface: #ffffff; --surface-raised: #f8fafc; --text: #0f172a; --primary: #059669; --border: #cbd5e1; }
+    [data-theme="gold"] { --bg: #1a1207; --surface: #2d2010; --surface-raised: #3d2a15; --text: #fcd34d; --primary: #f59e0b; --border: #78350f; }
+    [data-theme="ocean"] { --bg: #0c1929; --surface: #0f2942; --surface-raised: #164e63; --text: #7dd3fc; --primary: #0ea5e9; --border: #155e75; }
+    [data-theme="forest"] { --bg: #0d1f0d; --surface: #14331a; --surface-raised: #1a4d25; --text: #86efac; --primary: #22c55e; --border: #166534; }
+    [data-theme="purple"] { --bg: #1e1033; --surface: #2e1a4a; --surface-raised: #3b2260; --text: #e9d5ff; --primary: #a855f7; --border: #581c87; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { height: 100%; overflow: hidden; }
+    body {
+      background: var(--bg); color: var(--text); font-family: system-ui, sans-serif;
+      height: 100%; overflow: hidden; touch-action: manipulation; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { display: flex; flex-direction: column; height: 100dvh; }
+    .status-bar { display: none; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; background: var(--warning); color: #000; font-size: 0.7rem; font-weight: 600; }
+    .status-bar.visible { display: flex; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--surface); border-bottom: 1px solid var(--border); }
+    .title { font-weight: 700; font-size: 0.85rem; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+    .top-buttons { display: flex; gap: 6px; }
+    .top-btn { background: var(--surface-raised); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .top-btn:active { background: var(--primary); }
+    .main-view { position: relative; flex: 1; background: var(--bg); overflow: hidden; min-height: 0; touch-action: none; }
+    #screen { width: 100%; height: 100%; display: block; touch-action: none; }
+    #zoom-view { position: absolute; top: 6px; right: 6px; width: 26%; max-width: 120px; aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--primary); box-shadow: 0 0 12px rgba(16,185,129,0.5); background: #020617; }
+    #phase-hist { position: absolute; left: 6px; bottom: 6px; width: 38%; max-width: 160px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #020617; }
+    #spectrogram-container { position: absolute; top: 40px; left: 6px; right: 6px; height: 100px; border-radius: 8px; border: 1px solid var(--border); background: #020617; display: none; }
+    #spectrogram-container.visible { display: block; }
+    #spectrogram { width: 100%; height: 100%; display: block; }
+    #tts-status { position: absolute; top: 6px; left: 6px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 0.55rem; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+    #tts-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+    #tts-status.ready .dot { background: var(--primary); }
+    #tts-status.speaking .dot { background: var(--accent); animation: pulse 0.3s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.4); } }
+    #gps-status { position: absolute; top: 6px; left: 90px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 0.55rem; color: var(--text-secondary); }
+    #gps-status.active { color: var(--primary); }
+    #detection-flash { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(16, 185, 129, 0.95); color: #fff; padding: 16px 32px; border-radius: 16px; font-size: 1.4rem; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 50; text-align: center; box-shadow: 0 4px 30px rgba(0,0,0,0.5); }
+    #detection-flash.show { opacity: 1; }
+    #history-count { position: absolute; bottom: 6px; right: 6px; background: var(--primary); color: #fff; border-radius: 20px; padding: 6px 12px; font-size: 0.7rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(16,185,129,0.4); }
+    #history-count:active { transform: scale(0.95); }
+    #learn-badge { position: absolute; top: 6px; right: 140px; background: var(--learn); color: #fff; border-radius: 6px; padding: 4px 8px; font-size: 0.55rem; font-weight: 700; display: none; }
+    #learn-badge.visible { display: block; }
+    .bottom-panel { background: var(--surface); border-top: 1px solid var(--border); padding: 6px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .hud-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
+    .hud-item { background: var(--surface-raised); border-radius: 6px; padding: 4px; text-align: center; }
+    .hud-label { display: block; color: var(--text-secondary); font-size: 0.5rem; text-transform: uppercase; }
+    .hud-value { font-weight: 700; font-size: 0.7rem; }
+    .slider-row { display: flex; gap: 8px; margin-bottom: 6px; }
+    .slider-group { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .slider-group label { font-size: 0.55rem; color: var(--text-secondary); display: flex; justify-content: space-between; }
+    .slider-group label span { color: var(--primary); font-weight: 700; }
+    .slider-group input[type="range"] { width: 100%; -webkit-appearance: none; height: 6px; border-radius: 999px; background: var(--border); }
+    .slider-group input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; }
+    .btn-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 4px; }
+    .btn { padding: 8px 2px; background: var(--surface-raised); border-radius: 6px; border: none; color: var(--text); font-size: 0.55rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; transition: background 0.15s, transform 0.08s; }
+    .btn-icon { font-size: 1rem; }
+    .btn small { font-size: 0.5rem; opacity: 0.85; font-weight: 700; }
+    .btn:active:not([disabled]) { transform: scale(0.95); background: var(--primary); color: #fff; }
+    .btn.active { background: var(--primary); color: #fff; }
+    .btn[disabled] { opacity: 0.35; cursor: not-allowed; }
+    #debug { margin-top: 4px; font-size: 0.55rem; color: var(--text-secondary); text-align: center; }
+    @media (max-height: 600px) { .hud-item { padding: 3px; } .hud-value { font-size: 0.65rem; } .btn { padding: 6px 2px; } }
+    @media (max-height: 500px) { .slider-row { display: none; } #debug { display: none; } }
+    .overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.95); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 10px; backdrop-filter: blur(8px); }
+    .overlay.hidden { display: none; }
+    .overlay-panel { width: 100%; max-width: 440px; max-height: 90vh; background: var(--surface-raised); border-radius: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; }
+    .overlay-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .overlay-title { font-size: 0.9rem; font-weight: 700; }
+    .overlay-close { background: transparent; border: none; color: var(--text-secondary); font-size: 1.3rem; padding: 4px 8px; cursor: pointer; }
+    .overlay-body { flex: 1; padding: 12px 14px; overflow-y: auto; font-size: 0.75rem; }
+    .overlay-footer { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--border); }
+    .btn-small { padding: 10px 16px; border-radius: 999px; border: none; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .btn-small.primary { background: var(--primary); color: #fff; }
+    .btn-small.danger { background: var(--danger); color: #fff; }
+    .btn-small.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .config-section-title { margin-top: 12px; margin-bottom: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--accent); }
+    .config-section-title:first-child { margin-top: 0; }
+    .config-field { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; }
+    .config-field label { flex: 1; font-size: 0.7rem; }
+    .config-field input[type="number"], .config-field select { width: 100px; background: var(--surface); color: var(--text); border-radius: 6px; border: 1px solid var(--border); padding: 6px; font-size: 0.7rem; text-align: center; }
+    .config-field input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .theme-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
+    .theme-btn { aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: transform 0.1s; }
+    .theme-btn:active { transform: scale(0.9); }
+    .theme-btn.active { border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+    .theme-btn[data-theme="dark"] { background: linear-gradient(135deg, #020617, #1e293b); }
+    .theme-btn[data-theme="light"] { background: linear-gradient(135deg, #f1f5f9, #cbd5e1); }
+    .theme-btn[data-theme="gold"] { background: linear-gradient(135deg, #78350f, #fbbf24); }
+    .theme-btn[data-theme="ocean"] { background: linear-gradient(135deg, #0c4a6e, #38bdf8); }
+    .theme-btn[data-theme="forest"] { background: linear-gradient(135deg, #14532d, #4ade80); }
+    .theme-btn[data-theme="purple"] { background: linear-gradient(135deg, #581c87, #c084fc); }
+    .history-list { max-height: 50vh; overflow-y: auto; }
+    .history-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--surface); border-radius: 8px; margin-bottom: 6px; border-left: 4px solid var(--primary); }
+    .history-item .metal-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; }
+    .history-item .details { flex: 1; }
+    .history-item .metal-name { font-weight: 700; font-size: 0.85rem; }
+    .history-item .meta { font-size: 0.6rem; color: var(--text-secondary); margin-top: 2px; }
+    .history-item .strength { font-weight: 700; font-size: 1rem; color: var(--primary); }
+    .history-empty { text-align: center; padding: 30px; color: var(--text-secondary); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-card { background: var(--surface); border-radius: 8px; padding: 10px; text-align: center; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    .stat-label { font-size: 0.6rem; color: var(--text-secondary); text-transform: uppercase; }
+    #calibGrid table { width:100%; font-size:0.6rem; border-collapse:collapse; }
+    #calibGrid th, #calibGrid td { padding:4px; text-align:center; }
+    #calibGrid th { font-weight:600; color:var(--accent); }
+    #calibGrid td { background:var(--surface); }
+    #calibGrid input { width:50px; font-size:0.55rem; padding:2px; text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:4px; color: var(--text); }
+    .calib-quick-btns { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
+    .calib-quick-btns .btn-small { flex: 1; min-width: 80px; text-align: center; }
+    #mic-freq-display { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); background: var(--surface-raised); border: 1px solid var(--primary); border-radius: 8px; padding: 6px 12px; font-size: 0.7rem; color: var(--primary); font-weight: 700; display: none; }
+    #mic-freq-display.visible { display: block; }
+    .file-input-wrapper { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .file-input-wrapper input[type="file"] { display: none; }
+    .filter-list { max-height: 80px; overflow-y: auto; background: var(--surface); border-radius: 6px; padding: 4px; margin: 6px 0; }
+    .filter-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; background: var(--surface-raised); border-radius: 4px; margin: 2px 0; font-size: 0.65rem; }
+    .filter-item .remove { color: var(--danger); cursor: pointer; font-weight: 700; }
+    
+    .freq-stats { margin: 12px 0; }
+    .freq-stats-title { font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+    .freq-stats-list { max-height: 150px; overflow-y: auto; background: var(--surface); border-radius: 8px; padding: 8px; }
+    .freq-stat-item { display: flex; justify-content: space-between; padding: 4px 8px; background: var(--surface-raised); border-radius: 4px; margin: 2px 0; font-size: 0.65rem; }
+    .freq-stat-item .freq { color: var(--accent); font-weight: 700; }
+    .freq-stat-item .count { color: var(--primary); }
+    .freq-stat-item .avg { color: var(--warning); }
+  </style>
+</head>
+<body data-theme="dark">
+  <div id="statusBar" class="status-bar"><span>📡</span><span id="statusText">Tryb offline</span></div>
+  <div class="container">
+    <header class="top-bar">
+      <h1 class="title">G-WAVE <span style="font-size:0.65rem;color:var(--text-secondary);margin-left:8px">v5.1.2</span></h1>
+      <div class="top-buttons">
+        <button class="top-btn" id="btnTheme">🎨</button>
+        <button class="top-btn" id="btnExport">📤</button>
+      </div>
+    </header>
+    <main class="main-view" id="mainView">
+      <canvas id="screen"></canvas>
+      <canvas id="zoom-view"></canvas>
+      <canvas id="phase-hist"></canvas>
+      <div id="spectrogram-container"><canvas id="spectrogram"></canvas></div>
+      <div id="tts-status"><span class="dot"></span><span id="ttsStatusText">Dotknij</span></div>
+      <div id="gps-status">📍 GPS: —</div>
+      <div id="mic-freq-display">🎤 <span id="micFreqValue">0</span> Hz</div>
+      <div id="learn-badge">🧠 LEARN</div>
+      <div id="detection-flash"></div>
+      <div id="history-count" onclick="openHistory()">📊 0</div>
+    </main>
+    <footer class="bottom-panel">
+      <div class="hud-row">
+        <div class="hud-item"><span class="hud-label">Metal</span><span class="hud-value" id="metalValue">—</span></div>
+        <div class="hud-item"><span class="hud-label">Siła</span><span class="hud-value" id="strengthValue">— %</span></div>
+        <div class="hud-item"><span class="hud-label">Faza</span><span class="hud-value" id="phaseValue">— °</span></div>
+        <div class="hud-item"><span class="hud-label">Głęb.</span><span class="hud-value" id="depthValue">— cm</span></div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-group"><label>🗣️ Próg głosu: <span id="voiceThresholdDisplay">1%</span></label><input id="voiceThresholdSlider" type="range" min="1" max="50" step="1" value="1"></div>
+        <div class="slider-group"><label>🔇 Bramka szumów: <span id="noiseGateDisplay">1%</span></label><input id="noiseGateSlider" type="range" min="1" max="25" step="1" value="5"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnMic"><span class="btn-icon">🎤</span><span>MIC</span><small>WYŁ</small></button>
+        <button class="btn active" id="btnTTS"><span class="btn-icon">🗣️</span><span>GŁOS</span><small>WŁ</small></button>
+        <button class="btn" id="btnVibrate"><span class="btn-icon">📳</span><span>WIBR</span><small>WYŁ</small></button>
+        <button class="btn" id="btnGPS"><span class="btn-icon">📍</span><span>GPS</span><small>WYŁ</small></button>
+        <button class="btn" id="btnHUD"><span class="btn-icon">📺</span><span>HUD</span><small>WYŁ</small></button>
+        <button class="btn" id="btnSettings"><span class="btn-icon">⚙️</span><span>USTAW</span></button>
+      </div>
+      <div id="debug">🔊 Dotknij ekran aby aktywować</div>
+    </footer>
+  </div>
+
+  <!-- SETTINGS OVERLAY -->
+  <div id="settingsOverlay" class="overlay hidden">
+    <div class="overlay-panel">
+      <div class="overlay-header"><h2 class="overlay-title">⚙️ Ustawienia G-WAVE PRO</h2><button class="overlay-close" onclick="closeSettings()">✕</button></div>
+      <div class="overlay-body">
+        <div class="config-section-title">🎨 Motyw</div>
+        <div class="theme-picker">
+          <button class="theme-btn active" data-theme="dark"></button><button class="theme-btn" data-theme="light"></button>
+          <button class="theme-btn" data-theme="gold"></button><button class="theme-btn" data-theme="ocean"></button>
+          <button class="theme-btn" data-theme="forest"></button><button class="theme-btn" data-theme="purple"></button>
+        </div>
+        <div class="config-section-title">🧠 Tryb nauki</div>
+        <div class="config-field"><label>Aktywny LEARN</label><input type="checkbox" id="learnModeCheck"></div>
+        <p style="font-size:0.65rem;color:var(--text-secondary);margin:4px 0">Program uczy się tła. Nie sugeruje częstotliwości – Ty decydujesz.</p>
+        <button class="btn-small secondary" id="btnResetLearn" style="width:100%">🗑️ Resetuj naukę</button>
+        <div class="config-section-title">🎛 Pasma</div>
+        <div class="config-field"><label>LOW (50-800Hz)</label><input type="checkbox" id="bandLowCheck" checked></div>
+        <div class="config-field"><label>MID (800-3000Hz)</label><input type="checkbox" id="bandMidCheck" checked></div>
+        <div class="config-field"><label>HIGH (3000-8000Hz)</label><input type="checkbox" id="bandHighCheck" checked></div>
+        <div class="config-field"><label>ULTRA (8k-22k)</label><input type="checkbox" id="bandUltraCheck"></div>
+        <div class="config-section-title">🚫 Filtr Notch (Blokada)</div>
+        <div class="config-field"><label>Dodaj [Hz]:</label><input type="number" id="notchFreqInput" placeholder="np. 5000" min="50" max="22000"></div>
+        <button class="btn-small secondary" id="btnAddNotch" style="width:100%;margin-bottom:6px">➕ Dodaj blokadę</button>
+        <div class="filter-list" id="notchFilterList"></div>
+        <button class="btn-small danger" id="btnClearNotch" style="width:100%">🗑️ Wyczyść blokady</button>
+        <div class="config-section-title">✅ Dozwolone częstotliwości</div>
+        <div class="config-field">
+          <label>Włącz filtr:</label>
+          <input type="checkbox" id="freqFilterCheck">
+        </div>
+        <div class="config-field">
+          <label>Dodaj [Hz]:</label>
+          <input type="number" id="allowedFreqInput" placeholder="np. 4781" min="50" max="22000">
+        </div>
+        <button class="btn-small secondary" id="btnAddAllowedFreq" style="width:100%;margin-bottom:6px">➕ Dodaj do listy</button>
+        <div class="filter-list" id="allowedFreqList"></div>
+        <p style="font-size:0.65rem;color:var(--text-secondary);margin-top:4px">Tylko te częstotliwości będą wykrywane</p>
+        <div class="config-section-title">⚖️ Bias wykrywania</div>
+        <div class="config-field"><label>Bias: <span id="biasDisplay">0</span></label><input id="biasSlider" type="range" min="-100" max="100" value="0"></div>
+        <p style="font-size:0.65rem;color:var(--text-secondary)">0=równo, +=preferuj wysokie F, -=preferuj niskie F</p>
+        <div class="config-section-title">🎯 Tolerancja wykrywania</div>
+        <div class="config-field">
+          <label>Tolerancja: <span id="toleranceDisplay">15%</span></label>
+          <input id="toleranceSlider" type="range" min="5" max="50" value="15">
+        </div>
+        <p style="font-size:0.65rem;color:var(--text-secondary)">Mniejsza = precyzyjniej, Większa = czulej</p>
+        <div class="config-section-title">🔧 Kalibracja</div>
+        <div class="config-field"><label>Profil</label><select id="calibProfileSelect"></select></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-small secondary" style="flex:1" onclick="exportCalibration()">📥 Eksport</button>
+          <input type="file" id="importCalibFile" accept=".json" style="display:none" onchange="importCalibrationFromFile(this.files)">
+          <button class="btn-small secondary" style="flex:1" onclick="document.getElementById('importCalibFile').click()">📤 Import</button>
+        </div>
+        <div class="config-section-title">⚡ Kalibracja złota</div>
+        <div class="calib-quick-btns">
+          <button class="btn-small secondary" id="calibAuSmall">🔴 Małe</button>
+          <button class="btn-small secondary" id="calibAuMedium">🟡 Średnie</button>
+          <button class="btn-small secondary" id="calibAuLarge">🟢 Duże</button>
+        </div>
+        <button class="btn-small primary" id="calibInterpolate" style="width:100%;margin-top:6px">✅ Zapisz</button>
+        <div class="config-section-title">📊 Siatka</div>
+        <div id="calibGrid" style="max-height:180px;overflow:auto;margin:6px 0"></div>
+        <div class="config-section-title">🪨 Faza</div>
+        <div class="config-field"><label>Grunt</label><input id="phaseGroundInput" type="number" min="-1" max="1" step="0.05" value="0"></div>
+        <div class="config-field"><label>Kamień</label><input id="phaseRockInput" type="number" min="-1" max="1" step="0.05" value="0.1"></div>
+        <div class="config-field"><label>Śmieci</label><input id="phaseJunkInput" type="number" min="-1" max="1" step="0.05" value="0.4"></div>
+        <div class="config-section-title">⚙️ Globalne</div>
+        <div class="config-field"><label>Offset (Hz)</label><input id="globalOffsetInput" type="number" min="-1000" max="1000" step="10" value="0"></div>
+        <div class="config-section-title">🗣️ Głos</div>
+        <div class="config-field"><label>Min. siła (%)</label><input id="voiceMinInput" type="number" min="1" max="50" value="1"></div>
+        <div class="config-field"><label>Interwał (ms)</label><input id="voiceIntervalInput" type="number" min="200" max="2000" step="100" value="500"></div>
+        <div class="config-field"><label>Dźwięki</label><input type="checkbox" id="metalSoundsCheck" checked></div>
+        <button class="btn-small secondary" onclick="audioSystem.playBeep(1000,200,'sine')" style="width:100%;margin-top:6px">🔊 Test dźwięku</button>
+        <div class="config-section-title">📳 Wibracje</div>
+        <div class="config-field"><label>Czas (ms)</label><input id="vibrateDurationInput" type="number" min="50" max="500" step="50" value="100"></div>
+        <div class="config-field"><label>Wzór złota</label><input type="checkbox" id="vibratePatternCheck" checked></div>
+        <div class="config-section-title">📍 GPS</div>
+        <div class="config-field"><label>Auto-zapis</label><input type="checkbox" id="gpsAutoSaveCheck" checked></div>
+        <div class="config-section-title" style="margin-top:16px">⚠️ Reset danych</div>
+        <button class="btn-small danger" onclick="resetAllData()" style="width:100%;margin-bottom:12px">🗑️ Reset WSZYSTKICH danych</button>
+      </div>
+      <div class="overlay-footer">
+        <button class="btn-small secondary" onclick="resetSettings()">Domyślne</button>
+        <button class="btn-small primary" onclick="saveSettings()">Zapisz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY OVERLAY -->
+  <div id="historyOverlay" class="overlay hidden">
+    <div class="overlay-panel">
+      <div class="overlay-header"><h2 class="overlay-title">📊 Historia</h2><button class="overlay-close" onclick="closeHistory()">✕</button></div>
+      <div class="overlay-body">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Wszystkie</div></div>
+          <div class="stat-card"><div class="stat-value" id="statGold">0</div><div class="stat-label">Złoto</div></div>
+          <div class="stat-card"><div class="stat-value" id="statSilver">0</div><div class="stat-label">Srebro</div></div>
+        </div>
+        
+        <div class="freq-stats">
+          <div class="freq-stats-title">📈 Statystyki częstotliwości</div>
+          <div class="freq-stats-list" id="freqStatsList">
+            <div style="color:var(--text-secondary);text-align:center;padding:8px">Brak danych</div>
+          </div>
+        </div>
+        
+        <div class="history-list" id="historyList"><div class="history-empty">Brak wykryć</div></div>
+      </div>
+      <div class="overlay-footer">
+        <button class="btn-small danger" onclick="clearHistory()">🗑️ Wyczyść</button>
+        <button class="btn-small primary" onclick="exportHistory()">📤 Eksportuj</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT OVERLAY -->
+  <div id="exportOverlay" class="overlay hidden">
+    <div class="overlay-panel">
+      <div class="overlay-header"><h2 class="overlay-title">📤 Eksport</h2><button class="overlay-close" onclick="closeExport()">✕</button></div>
+      <div class="overlay-body">
+        <div class="config-section-title">Format</div>
+        <div class="btn-row" style="grid-template-columns:repeat(3,1fr);margin:12px 0">
+          <button class="btn active" id="exportJSON" onclick="doExport('json')"><span class="btn-icon">📋</span><span>JSON</span></button>
+          <button class="btn" id="exportCSV" onclick="doExport('csv')"><span class="btn-icon">📊</span><span>CSV</span></button>
+          <button class="btn" id="exportGPX" onclick="doExport('gpx')"><span class="btn-icon">🗺️</span><span>GPX</span></button>
+        </div>
+        <div class="config-field" style="margin:12px 0">
+          <label>📁 Wybierz folder (Chrome/Edge):</label>
+          <button class="btn-small secondary" id="btnChooseFolder" style="width:100%">📂 Wybierz katalog</button>
+        </div>
+        <textarea id="exportPreview" readonly style="width:100%;height:150px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:0.65rem;font-family:monospace;resize:none"></textarea>
+      </div>
+      <div class="overlay-footer">
+        <button class="btn-small secondary" onclick="copyExport()">📋 Kopiuj</button>
+        <button class="btn-small primary" onclick="downloadExport()">💾 Pobierz</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+'use strict';
+
+// === METAL COLORS ===
+var METAL_COLORS = {
+  Au: {base:[255,215,0], name:'Złoto', symbol:'Au', beep:{freq:1200,dur:200,type:'sine'}, vibrate:[100,50,100,50,100]},
+  Ag: {base:[220,230,240], name:'Srebro', symbol:'Ag', beep:{freq:1000,dur:180,type:'sine'}, vibrate:[150,50,150]},
+  Cu: {base:[184,115,51], name:'Miedź', symbol:'Cu', beep:{freq:800,dur:180,type:'triangle'}, vibrate:[100,100,100]},
+  Fe: {base:[180,60,60], name:'Żelazo', symbol:'Fe', beep:{freq:350,dur:250,type:'square'}, vibrate:[200]},
+  Al: {base:[0,210,210], name:'Aluminium', symbol:'Al', beep:{freq:600,dur:150,type:'triangle'}, vibrate:[80,80,80]},
+  Zn: {base:[130,200,230], name:'Cynk', symbol:'Zn', beep:{freq:550,dur:170,type:'triangle'}, vibrate:[120]},
+  mix: {base:[160,140,120], name:'Mieszanka', symbol:'??', beep:{freq:450,dur:200,type:'sawtooth'}, vibrate:[100]},
+  rock: {base:[100,85,70], name:'Grunt', symbol:'ite', beep:{freq:150,dur:100,type:'sine'}, vibrate:[50]},
+  junk: {base:[120,120,120], name:'Śmieci', symbol:'🗑️', beep:{freq:200,dur:220,type:'square'}, vibrate:[50,150,50]}
+};
+
+// === FREQ BANDS ===
+var FREQ_BANDS = {
+  low: {min:50, max:800, label:'LOW', color:'#60a5fa', enabled:true},
+  mid: {min:800, max:3000, label:'MID', color:'#34d399', enabled:true},
+  high: {min:3000, max:8000, label:'HIGH', color:'#fbbf24', enabled:true},
+  ultra: {min:8000, max:22000, label:'ULTRA', color:'#f87171', enabled:false}
+};
+
+// === CALIBRATION ===
+var CALIB_SIZES=['small','medium','large'], CALIB_DEPTHS=['d5','d10','d20'];
+var SIZE_NAMES={small:'Mały',medium:'Średni',large:'Duży'}, DEPTH_NAMES={d5:'5cm',d10:'10cm',d20:'20cm'};
+var METALS=['Au','Ag','Cu','Fe','Al','Zn'];
+
+var defaultCalibration={current:'default',profiles:{default:{
+  metals:{
+    Au:{small:{d5:0,d10:0,d20:0}, medium:{d5:0,d10:0,d20:0}, large:{d5:0,d10:0,d20:0}},
+    Ag:{small:{d5:0,d10:0,d20:0}, medium:{d5:0,d10:0,d20:0}, large:{d5:0,d10:0,d20:0}},
+    Cu:{small:{d5:0,d10:0,d20:0}, medium:{d5:0,d10:0,d20:0}, large:{d5:0,d10:0,d20:0}},
+    Fe:{small:{d5:0,d10:0,d20:0}, medium:{d5:0,d10:0,d20:0}, large:{d5:0,d10:0,d20:0}},
+    Al:{small:{d5:0,d10:0,d20:0}, medium:{d5:0,d10:0,d20:0}, large:{d5:0,d10:0,d20:0}},
+    Zn:{small:{d5:0,d10:0,d20:0}, medium:{d5:0,d10:0,d20:0}, large:{d5:0,d10:0,d20:0}}
+  },
+  nonMetals:{ground:{phaseOffset:0}, rock:{phaseOffset:0.1}, junk:{phaseOffset:0.4}},
+  globalOffset:0, quickAu:{small:null,medium:null,large:null},
+  notchFilters:[], learnData:{background:{}, learned:false, samples:0}
+}}};
+
+var calibrationProfiles = JSON.parse(localStorage.getItem('calibrationProfiles')) || JSON.parse(JSON.stringify(defaultCalibration));
+function getCurrentProfile(){ return calibrationProfiles.profiles[calibrationProfiles.current] || calibrationProfiles.profiles.default; }
+function saveCalibrationProfiles(){ localStorage.setItem('calibrationProfiles', JSON.stringify(calibrationProfiles)); }
+
+// === AUDIO SYSTEM ===
+function AudioSystem(){
+  this.audioCtx=null; this.ttsAvailable=false; this.ttsVoice=null; this.ttsReady=false;
+  this.beepOnly=false; this.lastSpeakTime=0; this.minInterval=500; this.audioUnlocked=false;
+  this.metalSoundsEnabled=true; this.initTTS();
+}
+AudioSystem.prototype.initTTS=function(){
+  if(!('speechSynthesis' in window)){ this.beepOnly=true; return; }
+  this.loadVoices();
+  if(window.speechSynthesis.onvoiceschanged!==undefined) window.speechSynthesis.onvoiceschanged=this.loadVoices.bind(this);
+  setTimeout(this.loadVoices.bind(this), 500);
+};
+AudioSystem.prototype.loadVoices=function(){
+  var voices=window.speechSynthesis.getVoices();
+  if(!voices.length) return;
+  this.ttsVoice = voices.find(function(v){return v.lang.startsWith('pl');}) || voices.find(function(v){return v.lang.startsWith('en');}) || voices[0];
+  if(this.ttsVoice){ this.ttsAvailable=true; this.ttsReady=true; }
+  this.updateStatus();
+};
+AudioSystem.prototype.unlockAudio=function(){
+  var self=this;
+  if(this.audioUnlocked) return Promise.resolve(true);
+  return new Promise(function(resolve){
+    try{
+      self.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(self.audioCtx.state==='suspended') self.audioCtx.resume();
+      var osc=self.audioCtx.createOscillator(), gain=self.audioCtx.createGain();
+      gain.gain.value=0.001; osc.connect(gain); gain.connect(self.audioCtx.destination);
+      osc.start(); osc.stop(self.audioCtx.currentTime+0.05);
+      self.audioUnlocked=true; self.updateStatus(); resolve(true);
+    }catch(e){ resolve(false); }
+  });
+};
+AudioSystem.prototype.playBeep=function(frequency, duration, type){
+  if(!this.metalSoundsEnabled) return;
+  try{
+    if(!this.audioCtx) this.audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    if(this.audioCtx.state==='suspended') this.audioCtx.resume();
+    var osc=this.audioCtx.createOscillator(), gain=this.audioCtx.createGain();
+    osc.type=type||'sine'; osc.frequency.value=frequency||800;
+    gain.gain.setValueAtTime(0.35, this.audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime+(duration||150)/1000);
+    osc.connect(gain); gain.connect(this.audioCtx.destination);
+    osc.start(); osc.stop(this.audioCtx.currentTime+(duration||150)/1000);
+  }catch(e){}
+};
+AudioSystem.prototype.playMetalBeep=function(metalClass){
+  var config = METAL_COLORS[metalClass]?METAL_COLORS[metalClass].beep:METAL_COLORS.mix.beep;
+  this.playBeep(config.freq, config.dur, config.type);
+};
+AudioSystem.prototype.speak=function(text, metalClass){
+  var self=this;
+  var now=performance.now();
+  if(now-this.lastSpeakTime < this.minInterval) return Promise.resolve(false);
+  this.lastSpeakTime=now;
+  return this.unlockAudio().then(function(){
+    var statusEl=document.getElementById('tts-status');
+    if(statusEl){ statusEl.classList.add('speaking'); setTimeout(function(){statusEl.classList.remove('speaking')},800); }
+    self.playMetalBeep(metalClass||'mix');
+    if(self.beepOnly || !self.ttsAvailable || !self.ttsReady) return true;
+    try{
+      window.speechSynthesis.cancel();
+      var utterance=new SpeechSynthesisUtterance(text);
+      utterance.rate=1.15; utterance.volume=1.0;
+      if(self.ttsVoice){ utterance.voice=self.ttsVoice; utterance.lang=self.ttsVoice.lang; }
+      window.speechSynthesis.speak(utterance); return true;
+    }catch(e){ return true; }
+  });
+};
+AudioSystem.prototype.setInterval=function(ms){ this.minInterval=Math.max(200, Math.min(2000, ms)); };
+AudioSystem.prototype.updateStatus=function(){
+  var statusEl=document.getElementById('tts-status'), statusTextEl=document.getElementById('ttsStatusText');
+  if(!statusEl || !statusTextEl) return;
+  statusEl.classList.remove('ready');
+  if(this.audioUnlocked && (this.ttsReady || this.beepOnly)){
+    statusEl.classList.add('ready'); statusTextEl.textContent = this.ttsReady ? 'TTS ✓' : 'BEEP';
+  } else { statusTextEl.textContent='Dotknij'; }
+};
+var audioSystem = new AudioSystem();
+
+// === MIC SYSTEM ===
+function MicSystem(){
+  this.active=false; this.stream=null; this.ctx=null; this.src=null;
+  this.analyser=null; this.dataArray=null; this.fftSize=512; this.noiseGateThreshold=5;
+  this.learnMode=false; this.waterfallData=[]; this.maxWaterfall=32;
+}
+MicSystem.prototype.start=function(){
+  var self=this;
+  return audioSystem.unlockAudio().then(function(){
+    return new Promise(function(resolve, reject){
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+        self.ctx = audioSystem.audioCtx;
+        self.stream = stream;
+        self.src = self.ctx.createMediaStreamSource(stream);
+        self.analyser = self.ctx.createAnalyser();
+        self.analyser.fftSize = self.fftSize;
+        self.dataArray = new Uint8Array(self.analyser.frequencyBinCount);
+        self.src.connect(self.analyser);
+        self.active = true;
+        var micDisplay=document.getElementById('mic-freq-display');
+        if(micDisplay) micDisplay.classList.add('visible');
+        var specContainer=document.getElementById('spectrogram-container');
+        if(specContainer) specContainer.classList.add('visible');
+        resolve(true);
+      }).catch(function(e){
+        console.error(e);
+        if(e.name === 'NotAllowedError'){
+          alert('❌ Brak uprawnień do mikrofonu!\nWłącz uprawnienia w ustawieniach przeglądarki.');
+        } else if(e.name === 'NotFoundError'){
+          alert('❌ Nie znaleziono mikrofonu w urządzeniu.');
+        } else {
+          alert('Błąd mikrofonu: '+e.message);
+        }
+        reject(e);
+      });
+    });
+  });
+};
+MicSystem.prototype.stop=function(){
+  if(this.stream) this.stream.getTracks().forEach(function(t){t.stop();});
+  if(this.src) this.src.disconnect();
+  this.active=false;
+  var micDisplay=document.getElementById('mic-freq-display');
+  if(micDisplay) micDisplay.classList.remove('visible');
+  var specContainer=document.getElementById('spectrogram-container');
+  if(specContainer) specContainer.classList.remove('visible');
+};
+MicSystem.prototype.analyzeBands=function(data, sampleRate){
+  var bins=data.length, binW=sampleRate/(this.fftSize*2);
+  var result={};
+  for(var bandId in FREQ_BANDS){
+    var band=FREQ_BANDS[bandId];
+    if(!band.enabled){ result[bandId]={peak:0,avg:0,count:0}; continue; }
+    var startBin=Math.floor(band.min/binW), endBin=Math.min(Math.floor(band.max/binW), bins);
+    var sum=0, peak=0, count=0;
+    for(var i=startBin; i<endBin; i++){
+      sum+=data[i]; if(data[i]>peak){ peak=data[i]; }
+      count++;
+    }
+    result[bandId]={peak:peak, avg:count>0?sum/count:0, count:count};
+  }
+  return result;
+};
+MicSystem.prototype.learnBackground=function(data, sampleRate){
+  var prof=getCurrentProfile();
+  if(!prof.learnData.background) prof.learnData.background={};
+  var bins=data.length, binW=sampleRate/(this.fftSize*2);
+  for(var i=0; i<bins; i++){
+    var f=Math.round(i*binW), val=data[i];
+    if(!prof.learnData.background[f]) prof.learnData.background[f]={sum:0,count:0};
+    prof.learnData.background[f].sum+=val;
+    prof.learnData.background[f].count++;
+  }
+  prof.learnData.samples++;
+  if(prof.learnData.samples>=50) prof.learnData.learned=true;
+  saveCalibrationProfiles();
+};
+
+// ✅ NAPRAWIONO: Definitywne wycinanie częstotliwości + POPRAWNA SKŁADNIA
+MicSystem.prototype.getData=function(){
+  if(!this.active) return null;
+  this.analyser.getByteFrequencyData(this.dataArray);
+  
+  var prof=getCurrentProfile();
+  
+  // ✅ Wizualizacja i wycinanie:
+  if(prof.notchFilters && prof.notchFilters.length>0){
+    var bins=this.dataArray.length, binW=(this.ctx?this.ctx.sampleRate:22050)/(this.fftSize*2);
+    for(var ni=0; ni<prof.notchFilters.length; ni++){
+      var notch=prof.notchFilters[ni];
+      var notchBin=Math.round(notch/binW);
+      // ✅ Ustawiamy na 0 (całkowite wycięcie) zamiast odejmowania
+      for(var i=Math.max(0,notchBin-3); i<=Math.min(bins-1,notchBin+3); i++){
+        this.dataArray[i] = 0; 
+      }
+    }
+  }
+  
+  if(this.learnMode) this.learnBackground(this.dataArray, this.ctx?this.ctx.sampleRate:22050);
+  
+  var sum=0, peakBin=0, peakVal=0;
+  for(var i=0; i<this.dataArray.length; i++){
+    sum+=this.dataArray[i];
+    if(this.dataArray[i]>peakVal){ peakVal=this.dataArray[i]; peakBin=i; }
+  }
+  var avgVol=sum/this.dataArray.length;
+  var thresholdVal=(this.noiseGateThreshold/100)*255;
+  if(avgVol<thresholdVal) return {vol:0, freqBin:0, freqHz:0, total:0, bands:{}};
+  
+  var vol=Math.min(100, (peakVal/255)*100);
+  var freqHz=Math.round(peakBin*(this.ctx?this.ctx.sampleRate:22050)/this.fftSize);
+  var micFreqDisplay=document.getElementById('micFreqValue');
+  if(micFreqDisplay) micFreqDisplay.textContent=freqHz;
+  
+  var bands=this.analyzeBands(this.dataArray, this.ctx?this.ctx.sampleRate:22050);
+  
+  this.waterfallData.push(Array.from(this.dataArray));
+  if(this.waterfallData.length > this.maxWaterfall) {
+    this.waterfallData.shift();
+  }
+  
+  // ✅ POPRAWIONO: dodano "data:" przed this.dataArray (BYŁO: this.dataArray - BŁĄD SKŁADNI)
+  return {vol:vol, freqBin:peakBin, freqHz:freqHz, data: this.dataArray, total:vol/100, bands:bands, waterfall:this.waterfallData};
+};
+var micSystem = new MicSystem();
+
+// === STATE ===
+var voiceThreshold=parseInt(localStorage.getItem('voiceThreshold'))||1;
+var noiseGateThreshold=parseInt(localStorage.getItem('noiseGateThreshold'))||5;
+var voiceInterval=parseInt(localStorage.getItem('voiceInterval'))||500;
+var ttsEnabled=localStorage.getItem('ttsEnabled')!=='false';
+var vibrateEnabled=localStorage.getItem('vibrateEnabled')==='true';
+var gpsEnabled=localStorage.getItem('gpsEnabled')==='true';
+var hudEnabled=localStorage.getItem('hudEnabled')==='true';
+var currentTheme=localStorage.getItem('theme')||'dark';
+var currentExportFormat='json';
+var learnMode=localStorage.getItem('learnMode')==='true';
+var detectionBias=parseInt(localStorage.getItem('detectionBias'))||0;
+var detectionTolerance=parseInt(localStorage.getItem('detectionTolerance'))||15;
+
+var saveTimeout = null;
+function debouncedSave(key, value){
+  if(saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(function(){
+    localStorage.setItem(key, value);
+  }, 300);
+}
+
+// === NOTCH FILTERS & ALLOWED FREQUENCIES ===
+var allowedFreqs = JSON.parse(localStorage.getItem('allowedFreqs')) || [];
+var freqFilterEnabled = localStorage.getItem('freqFilterEnabled') === 'true';
+
+function $(id){return document.getElementById(id);}
+document.body.dataset.theme=currentTheme;
+$('voiceThresholdSlider').value=voiceThreshold; $('voiceThresholdDisplay').textContent=voiceThreshold+'%';
+$('noiseGateSlider').value=noiseGateThreshold; $('noiseGateDisplay').textContent=noiseGateThreshold+'%';
+$('biasSlider').value=detectionBias; $('biasDisplay').textContent=detectionBias;
+$('toleranceSlider').value=detectionTolerance; $('toleranceDisplay').textContent=detectionTolerance+'%';
+audioSystem.setInterval(voiceInterval);
+micSystem.noiseGateThreshold=noiseGateThreshold;
+micSystem.learnMode=learnMode;
+var learnBadge=$('learn-badge');
+if(learnMode && learnBadge) learnBadge.classList.add('visible');
+
+// === VIBRATION/GPS/HISTORY ===
+function VibrationSystem(){ this.enabled=false; this.duration=100; this.usePatterns=true; this.available='vibrate' in navigator; }
+VibrationSystem.prototype.vibrate=function(metalClass){
+  if(!this.enabled||!this.available) return;
+  var metal=METAL_COLORS[metalClass];
+  if(this.usePatterns&&metal&&metal.vibrate) navigator.vibrate(metal.vibrate);
+  else navigator.vibrate(this.duration);
+};
+VibrationSystem.prototype.test=function(){ if(this.available) navigator.vibrate([100,50,100]); }
+var vibrationSystem=new VibrationSystem();
+
+function GPSSystem(){ 
+  this.enabled=false; 
+  this.autoSave=true; 
+  this.currentPosition=null; 
+  this.watchId=null; 
+  this.available='geolocation' in navigator; 
+}
+GPSSystem.prototype.start=function(){
+  var self=this;
+  if(!this.available) return false;
+  this.enabled=true;
+  this.watchId=navigator.geolocation.watchPosition(
+    function(pos){ 
+      self.currentPosition={lat:pos.coords.latitude, lon:pos.coords.longitude, acc:pos.coords.accuracy, time:new Date().toISOString()}; 
+      self.updateStatus(); 
+    },
+    function(err){ console.log('GPS error:', err); self.updateStatus(); },
+    {enableHighAccuracy:true, maximumAge:5000, timeout:10000}
+  );
+  return true;
+};
+GPSSystem.prototype.stop=function(){ 
+  this.enabled=false; 
+  if(this.watchId) navigator.geolocation.clearWatch(this.watchId); 
+  this.currentPosition=null; 
+  this.updateStatus(); 
+};
+GPSSystem.prototype.getPosition=function(){ return this.currentPosition; };
+GPSSystem.prototype.updateStatus=function(){
+  var el=document.getElementById('gps-status'); 
+  if(!el) return;
+  if(this.currentPosition){ 
+    el.textContent='📍 '+this.currentPosition.lat.toFixed(5)+', '+this.currentPosition.lon.toFixed(5); 
+    el.classList.add('active'); 
+  } else if(this.enabled){ 
+    el.textContent='📍 Szukam...'; 
+    el.classList.remove('active'); 
+  } else{ 
+    el.textContent='📍 GPS: WYŁ'; 
+    el.classList.remove('active'); 
+  }
+};
+var gpsSystem=new GPSSystem();
+
+function HistorySystem(){ 
+  this.items=JSON.parse(localStorage.getItem('detectionHistory')||'[]'); 
+  this.maxItems=500; 
+  this.updateCount(); 
+}
+HistorySystem.prototype.add=function(d){
+  var gpsPos = gpsSystem.getPosition();
+  var item={id:Date.now(), time:new Date().toISOString(), metal:d.metal, metalName:d.metalName, strength:d.strength, depth:d.depth, phase:d.phase, freqHz:d.freqHz || 0, gps: gpsPos};
+  this.items.unshift(item); 
+  if(this.items.length>this.maxItems) this.items.pop(); 
+  this.save(); 
+  this.updateCount(); 
+  return item;
+};
+HistorySystem.prototype.save=function(){ localStorage.setItem('detectionHistory', JSON.stringify(this.items)); };
+HistorySystem.prototype.clear=function(){ this.items=[]; this.save(); this.updateCount(); };
+HistorySystem.prototype.getStats=function(){
+  var stats={total:this.items.length, Au:0, Ag:0, Cu:0, Fe:0, Al:0, Zn:0, mix:0, rock:0, junk:0};
+  for(var i=0; i<this.items.length; i++){ var item=this.items[i]; if(stats[item.metal]!==undefined) stats[item.metal]++; }
+  return stats;
+};
+HistorySystem.prototype.updateCount=function(){ var el=document.getElementById('history-count'); if(el) el.textContent='📊 '+this.items.length; };
+HistorySystem.prototype.toJSON=function(){ return JSON.stringify(this.items, null, 2); };
+
+HistorySystem.prototype.toCSV=function(){
+  if(!this.items.length) return 'Brak danych';
+  var h=['ID','Czas','Metal','Nazwa','Częstotliwość[Hz]','Siła%','Głęb[cm]','Faza[°]','Szerokość','Długość'];
+  var r=[];
+  for(var i=0; i<this.items.length; i++){
+    var item=this.items[i];
+    r.push([item.id, item.time, item.metal, item.metalName, item.freqHz || '', item.strength, item.depth, item.phase, item.gps ? item.gps.lat.toFixed(6) : '', item.gps ? item.gps.lon.toFixed(6) : ''].join(','));
+  }
+  return [h.join(','), ...r].join('\n');
+};
+
+HistorySystem.prototype.toGPX=function(){
+  var wp=[];
+  for(var i=0; i<this.items.length; i++){
+    var item=this.items[i];
+    if(item.gps && item.gps.lat && item.gps.lon){
+      var desc = 'Freq: '+(item.freqHz||'—')+' Hz | Metal: '+item.metalName+' | Siła: '+item.strength+'% | Głęb: '+item.depth+'cm';
+      wp.push('  <wpt lat="'+item.gps.lat.toFixed(6)+'" lon="'+item.gps.lon.toFixed(6)+'">\n    <name>'+item.metalName+' '+item.strength+'%</name>\n    <desc>'+desc+'</desc>\n    <time>'+item.time+'</time>\n  </wpt>');
+    }
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="G-WAVE v5.1.2+PRO">\n'+wp.join('\n')+'\n</gpx>';
+};
+
+HistorySystem.prototype.getFreqStats=function(){
+  try{
+    if(!this.items || this.items.length === 0) return [];
+    var freqMap = {};
+    for(var i=0; i<this.items.length; i++){
+      var item = this.items[i];
+      if(!item || !item.freqHz || item.freqHz <= 0) continue;
+      var key = item.freqHz;
+      if(!freqMap[key]){ freqMap[key] = {freq: key, count: 0, totalStrength: 0}; }
+      freqMap[key].count++;
+      freqMap[key].totalStrength += item.strength;
+    }
+    var result = [];
+    for(var key in freqMap){
+      var stat = freqMap[key];
+      result.push({freq: stat.freq, count: stat.count, avgStrength: Math.round(stat.totalStrength / stat.count)});
+    }
+    result.sort(function(a, b){ return b.count - a.count; });
+    return result;
+  } catch(e){ console.error('Błąd w getFreqStats:', e); return []; }
+};
+
+var historySystem=new HistorySystem();
+
+// === UI HELPERS ===
+function updateButton(id, active){
+  var btn=$(id); if(!btn) return;
+  if(active) btn.classList.add('active'); else btn.classList.remove('active');
+  var s=btn.querySelector('small'); if(s) s.textContent=active?'WŁ':'WYŁ';
+}
+function initButtons(){
+  updateButton('btnTTS', ttsEnabled); updateButton('btnVibrate', vibrateEnabled);
+  updateButton('btnGPS', gpsEnabled); updateButton('btnHUD', hudEnabled);
+  if(gpsEnabled) gpsSystem.start(); vibrationSystem.enabled=vibrateEnabled;
+  updateCalibProfileSelect(); loadNonMetalPhaseInputs();
+  if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+    if(!localStorage.getItem('theme')){ currentTheme = 'dark'; document.body.dataset.theme = currentTheme; }
+  }
+  if(screen.orientation && screen.orientation.lock){ screen.orientation.lock('portrait').catch(function(){}); }
+}
+initButtons();
+
+// === CALIBRATION FUNCTIONS ===
+function updateCalibProfileSelect(){
+  var s=$('calibProfileSelect'); if(!s) return;
+  s.innerHTML='';
+  for(var n in calibrationProfiles.profiles){
+    var o=document.createElement('option'); o.value=n; o.textContent=n;
+    if(n===calibrationProfiles.current) o.selected=true; s.appendChild(o);
+  }
+  var no=document.createElement('option'); no.value='new'; no.textContent='+ Nowy'; s.appendChild(no);
+}
+function loadNonMetalPhaseInputs(){
+  var p=getCurrentProfile();
+  $('phaseGroundInput').value=p.nonMetals.ground.phaseOffset;
+  $('phaseRockInput').value=p.nonMetals.rock.phaseOffset;
+  $('phaseJunkInput').value=p.nonMetals.junk.phaseOffset;
+}
+function saveNonMetalPhaseInputs(){
+  var p=getCurrentProfile();
+  p.nonMetals.ground.phaseOffset=parseFloat($('phaseGroundInput').value)||0;
+  p.nonMetals.rock.phaseOffset=parseFloat($('phaseRockInput').value)||0.1;
+  p.nonMetals.junk.phaseOffset=parseFloat($('phaseJunkInput').value)||0.4;
+  saveCalibrationProfiles();
+}
+function renderCalibGrid(){
+  var el=document.getElementById('calibGrid'); if(!el) return;
+  var p=getCurrentProfile();
+  var h='<table><thead><tr><th>Metal</th><th>Rozm.</th><th>5cm</th><th>10cm</th><th>20cm</th></tr></thead><tbody>';
+  for(var mi=0; mi<METALS.length; mi++){
+    var m=METALS[mi], meta=p.metals[m];
+    for(var si=0; si<CALIB_SIZES.length; si++){
+      var sz=CALIB_SIZES[si];
+      h+='<tr><td>'+(METAL_COLORS[m]?METAL_COLORS[m].name:m)+'</td><td>'+SIZE_NAMES[sz]+'</td>';
+      for(var di=0; di<CALIB_DEPTHS.length; di++){
+        var d=CALIB_DEPTHS[di], v=meta[sz][d];
+        h+='<td><input type="number" value="'+v+'" min="0" max="5000" onchange="updateCalibValue(\''+m+'\',\''+sz+'\',\''+d+'\',this.value)"></td>';
+      }
+      h+='</tr>';
+    }
+  }
+  h+='</tbody></table>'; el.innerHTML=h;
+}
+function updateCalibValue(m,sz,d,v){
+  var p=getCurrentProfile(); p.metals[m][sz][d]=parseInt(v)||0; saveCalibrationProfiles();
+}
+
+var quickCalibValues={small:null, medium:null, large:null};
+function captureFreqFor(sz){
+  if(!micSystem.active){ alert('⚠️ Włącz mikrofon'); return false; }
+  var d=micSystem.getData(); if(!d||d.total<0.1){ alert('⚠️ Za cicho'); return false; }
+  quickCalibValues[sz]=d.freqHz; return d.freqHz;
+}
+var calibButtons=['calibAuSmall','calibAuMedium','calibAuLarge'];
+for(var cbi=0; cbi<calibButtons.length; cbi++){
+  (function(id){
+    var btn=document.getElementById(id);
+    if(btn) btn.onclick=function(){
+      var sz=id.replace('calibAu','').toLowerCase(); var f=captureFreqFor(sz);
+      if(f) alert('✅ '+SIZE_NAMES[sz]+': '+f+' Hz');
+    };
+  })(calibButtons[cbi]);
+}
+var calibInterpBtn=document.getElementById('calibInterpolate');
+if(calibInterpBtn) calibInterpBtn.onclick=function(){
+  var p=getCurrentProfile();
+  var a5=quickCalibValues.small||p.metals.Au.small.d5, a10=quickCalibValues.medium||p.metals.Au.medium.d10, a20=quickCalibValues.large||p.metals.Au.large.d20;
+  if(!a5||!a10||!a20){ alert('⚠️ Wykonaj 3 pomiary'); return; }
+  p.metals.Au.small.d5=a5; p.metals.Au.medium.d10=a10; p.metals.Au.large.d20=a20;
+  var base=defaultCalibration.profiles.default;
+  for(var mi=0; mi<METALS.length; mi++){
+    var m=METALS[mi]; if(m==='Au') continue;
+    var bAu=(base.metals.Au.small.d5+base.metals.Au.medium.d10+base.metals.Au.large.d20)/3, cAu=(a5+a10+a20)/3, sf=cAu/bAu;
+    for(var si=0; si<CALIB_SIZES.length; si++) for(var di=0; di<CALIB_DEPTHS.length; di++) p.metals[m][CALIB_SIZES[si]][CALIB_DEPTHS[di]]=Math.round(base.metals[m][CALIB_SIZES[si]][CALIB_DEPTHS[di]]*sf);
+  }
+  p.quickAu={small:a5, medium:a10, large:a20}; quickCalibValues={small:null, medium:null, large:null};
+  saveCalibrationProfiles(); renderCalibGrid(); alert('✅ Zapisano!');
+};
+
+function exportCalibration(){
+  var p=getCurrentProfile(), data=JSON.stringify(p,null,2), blob=new Blob([data],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='gwave_calib_'+calibrationProfiles.current+'_'+Date.now()+'.json'; a.click();
+  URL.revokeObjectURL(url); alert('Eksport: "'+calibrationProfiles.current+'"');
+}
+function importCalibrationFromFile(files){
+  if(!files||files.length===0) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var imp=JSON.parse(e.target.result);
+      if(!imp||!imp.metals||!imp.nonMetals) throw new Error('Zły format');
+      var nm=prompt('Nazwa profilu:');
+      if(!nm||calibrationProfiles.profiles[nm]){ alert('Anulowano lub istnieje'); return; }
+      calibrationProfiles.profiles[nm]=imp; calibrationProfiles.current=nm;
+      saveCalibrationProfiles(); updateCalibProfileSelect(); renderCalibGrid(); loadNonMetalPhaseInputs();
+      alert('✅ Zaimportowano: "'+nm+'"');
+    }catch(err){ alert('Błąd: '+err.message); }
+  };
+  reader.readAsText(files[0]);
+}
+var calibProfileSelect=document.getElementById('calibProfileSelect');
+if(calibProfileSelect) calibProfileSelect.onchange=function(){
+  if(this.value==='new'){
+    var nm=prompt('Nazwa:');
+    if(nm && !calibrationProfiles.profiles[nm]){ calibrationProfiles.profiles[nm]=JSON.parse(JSON.stringify(defaultCalibration.profiles.default)); calibrationProfiles.current=nm; updateCalibProfileSelect(); }
+    else { this.value=calibrationProfiles.current; }
+  } else { calibrationProfiles.current=this.value; }
+  saveCalibrationProfiles(); renderCalibGrid(); loadNonMetalPhaseInputs();
+};
+
+// === NOTCH FILTERS UI ===
+function renderNotchFilters(){
+  var list=$('notchFilterList'); if(!list) return;
+  var prof=getCurrentProfile();
+  if(!prof.notchFilters||prof.notchFilters.length===0){
+    list.innerHTML='<div style="color:var(--text-secondary);padding:4px">Brak blokad</div>';
+    return;
+  }
+  var html='';
+  for(var i=0; i<prof.notchFilters.length; i++){
+    html+='<div class="filter-item"><span style="color:#ef4444">🚫 '+prof.notchFilters[i]+' Hz</span><span class="remove" onclick="removeNotch('+i+')">×</span></div>';
+  }
+  list.innerHTML=html;
+}
+function addNotch(freq){
+  var prof=getCurrentProfile();
+  if(!prof.notchFilters) prof.notchFilters=[];
+  if(prof.notchFilters.indexOf(freq)===-1){
+    prof.notchFilters.push(freq);
+    prof.notchFilters.sort(function(a,b){return a-b;});
+    saveCalibrationProfiles();
+    renderNotchFilters();
+  }
+}
+function removeNotch(index){
+  var prof=getCurrentProfile();
+  prof.notchFilters.splice(index,1);
+  saveCalibrationProfiles();
+  renderNotchFilters();
+}
+function clearNotchFilters(){
+  var prof=getCurrentProfile();
+  prof.notchFilters=[];
+  saveCalibrationProfiles();
+  renderNotchFilters();
+}
+var btnAddNotch=document.getElementById('btnAddNotch');
+if(btnAddNotch) btnAddNotch.onclick=function(){
+  var val=parseInt($('notchFreqInput').value);
+  if(val>=50 && val<=22000){ addNotch(val); $('notchFreqInput').value=''; }
+  else alert('Podaj częstotliwość 50-22000 Hz');
+};
+var btnClearNotch=document.getElementById('btnClearNotch');
+if(btnClearNotch) btnClearNotch.onclick=function(){
+  if(confirm('Usunąć wszystkie blokady?')) clearNotchFilters();
+};
+
+// === ALLOWED FREQUENCIES UI ===
+function renderAllowedFreqs(){
+  var list = $('allowedFreqList'); 
+  if(!list) return;
+  if(allowedFreqs.length === 0){
+    list.innerHTML = '<div style="color:var(--text-secondary);padding:4px">Brak dozwolonych częstotliwości</div>';
+    return;
+  }
+  var html = '';
+  for(var i = 0; i < allowedFreqs.length; i++){
+    html += '<div class="filter-item"><span>✅ '+allowedFreqs[i]+' Hz</span><span class="remove" onclick="removeAllowedFreq('+i+')">×</span></div>';
+  }
+  list.innerHTML = html;
+}
+function addAllowedFreq(freq){
+  if(allowedFreqs.indexOf(freq) === -1){
+    allowedFreqs.push(freq);
+    allowedFreqs.sort(function(a,b){ return a - b; });
+    saveAllowedFreqs();
+    renderAllowedFreqs();
+  }
+}
+function removeAllowedFreq(index){
+  allowedFreqs.splice(index, 1);
+  saveAllowedFreqs();
+  renderAllowedFreqs();
+}
+function saveAllowedFreqs(){
+  localStorage.setItem('allowedFreqs', JSON.stringify(allowedFreqs));
+}
+function clearAllowedFreqs(){
+  allowedFreqs = [];
+  saveAllowedFreqs();
+  renderAllowedFreqs();
+}
+
+// === CANVAS & RENDERING ===
+var canvas=$('screen'), zoomCanvas=$('zoom-view'), histCanvas=$('phase-hist'), specCanvas=$('spectrogram'),
+      ctx=canvas.getContext('2d'), zoomCtx=zoomCanvas.getContext('2d'), histCtx=histCanvas.getContext('2d'), specCtx=specCanvas.getContext('2d');
+var w=0, h=0, zoomW=0, zoomH=0, histW=0, histH=0, specW=0, specH=0, tl, tr, bl, br;
+var objects=[
+  {type:'Au',u:0.62,v:0.48,depth:14,size:1.3,phase:-0.9}, {type:'Ag',u:0.28,v:0.45,depth:8,size:1.2,phase:-0.8},
+  {type:'Cu',u:0.75,v:0.62,depth:10,size:1,phase:-0.6}, {type:'Fe',u:0.5,v:0.58,depth:6,size:1.1,phase:0.9},
+  {type:'Al',u:0.22,v:0.65,depth:4,size:0.9,phase:-0.4}, {type:'Fe',u:0.8,v:0.4,depth:12,size:0.7,phase:0.85},
+  {type:'rock',u:0.45,v:0.75,depth:18,size:0.6,phase:0}, {type:'Zn',u:0.35,v:0.55,depth:9,size:0.8,phase:-0.3},
+  {type:'junk',u:0.7,v:0.3,depth:5,size:1,phase:0.8}
+];
+var coilU=0.5, coilV=1;
+function lerp(a,b,t){ return {x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t}; }
+function resizeCanvas(c, context){
+  var r=c.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1, 2);
+  c.width=r.width*dpr; c.height=r.height*dpr; context.setTransform(dpr,0,0,dpr,0,0);
+}
+function resizeAll(){
+  if(!ctx || !zoomCtx || !histCtx || !specCtx) return;
+  resizeCanvas(canvas,ctx);
+  var zr=zoomCanvas.getBoundingClientRect(); zoomW=zr.width; zoomH=zr.height; resizeCanvas(zoomCanvas,zoomCtx);
+  var hr=histCanvas.getBoundingClientRect(); histW=hr.width; histH=hr.height; resizeCanvas(histCanvas,histCtx);
+  var sr=specCanvas.getBoundingClientRect(); specW=sr.width; specH=sr.height; resizeCanvas(specCanvas,specCtx);
+  var rect=canvas.getBoundingClientRect(); w=rect.width; h=rect.height;
+  tl={x:w*0.15, y:h*0.12}; tr={x:w*0.85, y:h*0.12}; bl={x:w*0.08, y:h*0.92}; br={x:w*0.92, y:h*0.92};
+}
+window.addEventListener('resize', function(){ setTimeout(resizeAll,100); });
+
+// === DYSKRYMINACJA ===
+var detectionBuffer = [];
+var BUFFER_SIZE = 3;
+
+// ✅ FUNKCJA SPRAWDZAJĄCA CZY CZĘSTOTLIWOŚĆ JEST ZABLOKOWANA
+function isFrequencyBlocked(freqHz){
+  var prof=getCurrentProfile();
+  if(!prof.notchFilters || prof.notchFilters.length===0) return false;
+  
+  // Tolerancja dla notch filters (±2%)
+  var notchTolerance = 0.02;
+  
+  for(var i=0; i<prof.notchFilters.length; i++){
+    var notchFreq = prof.notchFilters[i];
+    var diff = Math.abs(freqHz - notchFreq);
+    var allowedDiff = notchFreq * notchTolerance;
+    if(diff <= allowedDiff) return true; // Częstotliwość jest zablokowana
+  }
+  return false;
+}
+
+function signalAt(u,v){
+  var prof=getCurrentProfile();
+  if(!micSystem.active){
+    var res={Au:0,Ag:0,Cu:0,Fe:0,Al:0,Zn:0,rock:0,junk:0,phase:0,total:0,depth:20};
+    var pS=0, wS=0, mD=Infinity, cD=20;
+    for(var oi=0; oi<objects.length; oi++){
+      var o=objects[oi];
+      var du=u-o.u, dv=v-o.v, dist=Math.sqrt(du*du+dv*dv); if(dist>0.15) continue;
+      var df=Math.pow(0.85,o.depth-1), dtf=Math.exp(-15*dist), base=dtf*df*o.size;
+      if(res[o.type]!==undefined) res[o.type]+=base;
+      var pv=o.phase||0;
+      if(o.type==='rock') pv+=prof.nonMetals.rock.phaseOffset;
+      if(o.type==='junk') pv+=prof.nonMetals.junk.phaseOffset;
+      if(o.type==='mix') pv+=prof.nonMetals.ground.phaseOffset;
+      pS+=base*pv; wS+=base; if(dist<mD){ mD=dist; cD=o.depth; }
+    }
+    res.phase = wS>0 ? pS/wS : 0;
+    res.total = res.Au+res.Ag+res.Cu+res.Fe+res.Al+res.Zn+res.rock+res.junk;
+    res.depth = cD; return res;
+  }
+  
+  var data=micSystem.getData();
+  if(!data || data.total<0.01) return {total:0, phase:0, depth:'—', typeOverride:'rock'};
+  
+  var freqHz=data.freqHz, vol=data.total, go=prof.globalOffset;
+  
+  // ✅ SPRAWDZENIE CZY CZĘSTOTLIWOŚĆ JEST ZABLOKOWANA
+  if(isFrequencyBlocked(freqHz)){
+    return {total:0, phase:0, depth:'—', typeOverride:'mix'}; // Ignorujemy zablokowaną częstotliwość
+  }
+  
+  var candidates=[];
+  
+  for(var mi=0; mi<METALS.length; mi++){
+    var m=METALS[mi];
+    for(var si=0; si<CALIB_SIZES.length; si++){
+      var sz=CALIB_SIZES[si];
+      for(var di=0; di<CALIB_DEPTHS.length; di++){
+        var d=CALIB_DEPTHS[di];
+        var ref=prof.metals[m][sz][d]+go;
+        if(!ref || ref===0) continue;
+        var diff=Math.abs(freqHz-ref);
+        var tolRange = ref * (detectionTolerance / 100);
+        if(diff > tolRange) continue;
+        var score = diff / ref;
+        candidates.push({metal:m, depth:{d5:5,d10:10,d20:20}[d], score:score, ref:ref});
+      }
+    }
+  }
+  
+  if(candidates.length === 0){ return {total:vol, phase:0, depth:'?', typeOverride:'mix'}; }
+  candidates.sort(function(a,b){ return a.score - b.score; });
+  var best = candidates[0];
+  
+  if(freqFilterEnabled && allowedFreqs.length > 0){
+    var isAllowed = false;
+    for(var fi = 0; fi < allowedFreqs.length; fi++){
+      var allowedFreq = allowedFreqs[fi];
+      var allowedRange = allowedFreq * (detectionTolerance / 100);
+      if(Math.abs(freqHz - allowedFreq) <= allowedRange){ isAllowed = true; break; }
+    }
+    if(!isAllowed){ return {total:vol, phase:0, depth:'?', typeOverride:'mix'}; }
+  }
+  
+  detectionBuffer.push(best.metal);
+  if(detectionBuffer.length > BUFFER_SIZE) detectionBuffer.shift();
+  var count=0;
+  for(var i=0; i<detectionBuffer.length; i++){ if(detectionBuffer[i] === best.metal) count++; }
+  var isStable = (count / detectionBuffer.length) >= 0.6;
+  
+  var phase=(freqHz-1000)/2000;
+  if(best.score > 0.05) phase+=prof.nonMetals.ground.phaseOffset+0.1*Math.random();
+  phase=Math.max(-1, Math.min(1, phase));
+  var typeOverride = learnMode ? null : (isStable ? best.metal : 'mix');
+  return {total:vol, phase:phase, depth:best.depth, typeOverride:typeOverride};
+}
+
+function getMetalClass(sig){
+  if(sig.typeOverride) return sig.typeOverride;
+  if(sig.total<0.001) return null;
+  var t=sig.total, sh={};
+  var metals=['Au','Ag','Cu','Fe','Al','Zn','rock','junk'];
+  for(var i=0; i<metals.length; i++){ var m=metals[i]; sh[m]=(sig[m]||0)/t; }
+  if(sh.rock>=0.6) return 'rock'; if(sh.junk>=0.5) return 'junk';
+  var entries=[];
+  for(var k in sh) entries.push([k,sh[k]]);
+  entries.sort(function(a,b){return b[1]-a[1]}); return entries[0][0];
+}
+function getCellColor(sig,zN){
+  if(sig.total<0.001) return 'rgb(25,30,45)';
+  var mc=getMetalClass(sig), base=METAL_COLORS[mc]?METAL_COLORS[mc].base:[100,100,100], br=Math.min(1.6, 0.4+zN*1.2);
+  return 'rgb('+Math.round(base[0]*br)+','+Math.round(base[1]*br)+','+Math.round(base[2]*br)+')';
+}
+function toPoint(u,v,z){ var top=lerp(tl,tr,u), bottom=lerp(bl,br,u), p=lerp(top,bottom,v); p.y-=z*120; return p; }
+
+// Drawing
+function drawGrid(){
+  var st=getComputedStyle(document.body);
+  ctx.fillStyle=st.getPropertyValue('--bg'); ctx.fillRect(0,0,w,h);
+  if(!micSystem.active){
+    ctx.beginPath(); ctx.moveTo(tl.x,tl.y); ctx.lineTo(tr.x,tr.y); ctx.lineTo(br.x,br.y); ctx.lineTo(bl.x,bl.y); ctx.closePath();
+    ctx.fillStyle=st.getPropertyValue('--surface'); ctx.fill();
+    ctx.strokeStyle=st.getPropertyValue('--border'); ctx.lineWidth=1;
+    for(var r=0;r<=20;r++){ var t=r/20, left=lerp(tl,bl,t), right=lerp(tr,br,t); ctx.beginPath(); ctx.moveTo(left.x,left.y); ctx.lineTo(right.x,right.y); ctx.stroke(); }
+    for(var c=0;c<=20;c++){ var u=c/20, top=lerp(tl,tr,u), bottom=lerp(bl,br,u); ctx.beginPath(); ctx.moveTo(top.x,top.y); ctx.lineTo(bottom.x,bottom.y); ctx.stroke(); }
+  }
+}
+function drawCoilAndMicViz(){
+  if(micSystem.active){ drawFFTSpectrum(); return; }
+  var st=getComputedStyle(document.body), top=lerp(tl,tr,coilU), bottom=lerp(bl,br,coilU), p=lerp(top,bottom,Math.min(coilV,1));
+  if(coilV>1) p.y+=(coilV-1)*40;
+  var grad=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,35);
+  grad.addColorStop(0,'rgba(16,185,129,0.3)'); grad.addColorStop(1,'rgba(16,185,129,0)');
+  ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(p.x,p.y,35,0,2*Math.PI); ctx.fill();
+  ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,28,0,2*Math.PI); ctx.strokeStyle='#fff'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x,p.y,18,0,2*Math.PI); ctx.strokeStyle=st.getPropertyValue('--primary'); ctx.stroke();
+  var sig=signalAt(coilU,coilV), str=Math.min(100,Math.round(sig.total*200)), mc=getMetalClass(sig),
+        mn=mc?METAL_COLORS[mc].name:'—', col=mc?METAL_COLORS[mc].base:[150,150,150];
+  ctx.font='bold 18px system-ui'; ctx.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';
+  ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(mn+' '+str+'%', p.x, p.y-34);
+}
+
+function drawFFTSpectrum(){
+  var data=micSystem.dataArray; if(!data) return;
+  var blen=data.length, bw=(w/blen)*1.5, mf=micSystem.ctx?micSystem.ctx.sampleRate/2:11025;
+  ctx.lineWidth=1; ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--border');
+  ctx.beginPath(); ctx.moveTo(0,h*0.9); ctx.lineTo(w,h*0.9); ctx.moveTo(0,h*0.7); ctx.lineTo(w,h*0.7); ctx.stroke();
+  for(var i=0;i<blen;i++){
+    var val=data[i], pct=val/255, bh=(h*0.7)*pct, freq=i*mf/blen;
+    var hue; if(freq<400) hue=240; else if(freq<1500) hue=120; else hue=30;
+    ctx.fillStyle='hsl('+hue+','+Math.round(50+pct*50)+'%,'+Math.round(40+pct*30)+'%)';
+    ctx.fillRect(i*bw, h-bh, bw-1, bh);
+    var micData=micSystem.getData();
+    if(micData && i===micData.freqBin){ ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--primary'); ctx.fillRect(i*bw, h-bh-5, bw-1, 5); }
+  }
+  
+  // ✅ WIZUALIZACJA BLOKAD (Czerwone linie):
+  var prof=getCurrentProfile();
+  if(prof.notchFilters && prof.notchFilters.length>0){
+    var binW=mf/blen;
+    for(var ni=0; ni<prof.notchFilters.length; ni++){
+      var notchFreq = prof.notchFilters[ni];
+      var notchBin = Math.round(notchFreq / binW);
+      var x = notchBin * bw;
+      
+      // Czerwona linia wskazująca wycięcie
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.8)'; // Półprzezroczysty czerwony
+      ctx.fillRect(x - 1, 0, 3, h * 0.7);
+      
+      // Opcjonalnie: tekst nad linią jeśli jest miejsce
+      if(w > 300) {
+        ctx.fillStyle = '#ef4444';
+        ctx.font = '10px system-ui';
+        ctx.fillText('🚫'+notchFreq, x - 10, 10);
+      }
+    }
+  }
+}
+
+function drawSpectrogram(data){
+  if(!specCtx || !data || !data.waterfall || data.waterfall.length===0) return;
+  var bins=data.data.length, sampleRate=micSystem.ctx?micSystem.ctx.sampleRate:22050;
+  for(var row=0; row<data.waterfall.length && row<specH; row++){
+    var rowData=data.waterfall[data.waterfall.length-1-row];
+    for(var x=0; x<specW; x++){
+      var binIdx=Math.min(bins-1, Math.floor((x/specW)*bins));
+      var val=rowData[binIdx]/255;
+      var hue=240-val*240, sat=70+val*30, light=20+val*40;
+      specCtx.fillStyle='hsl('+hue+','+sat+'%,'+light+'%)';
+      specCtx.fillRect(x, row, 1, 1);
+    }
+  }
+  for(var bandId in FREQ_BANDS){
+    var band=FREQ_BANDS[bandId];
+    if(!band.enabled) continue;
+    var x1=(band.min/sampleRate)*specW, x2=(band.max/sampleRate)*specW;
+    specCtx.strokeStyle=band.color+'80';
+    specCtx.setLineDash([2,2]);
+    specCtx.beginPath(); specCtx.moveTo(x1,0); specCtx.lineTo(x1,specH); specCtx.stroke();
+    specCtx.beginPath(); specCtx.moveTo(x2,0); specCtx.lineTo(x2,specH); specCtx.stroke();
+    specCtx.setLineDash([]);
+    specCtx.fillStyle=band.color; specCtx.font='9px system-ui';
+    specCtx.fillText(band.label, x1+2, 10);
+  }
+  if(data.freqBin){
+    var peakX=(data.freqBin/bins)*specW;
+    specCtx.strokeStyle='#fff'; specCtx.lineWidth=2;
+    specCtx.beginPath(); specCtx.moveTo(peakX,0); specCtx.lineTo(peakX,specH); specCtx.stroke();
+  }
+}
+function drawZoomView(){
+  if(!hudEnabled){ zoomCanvas.style.display='none'; return; }
+  zoomCanvas.style.display='block'; zoomCtx.fillStyle='#0a0f1a'; zoomCtx.fillRect(0,0,zoomW,zoomH);
+  if(micSystem.active){
+    var sig=signalAt(0.5,0.5), str=Math.min(100,Math.round(sig.total*100));
+    zoomCtx.fillStyle=getComputedStyle(document.body).getPropertyValue('--primary');
+    var bh=zoomH*(str/100); zoomCtx.fillRect(0, zoomH-bh, zoomW, bh);
+    zoomCtx.font='bold 12px system-ui'; zoomCtx.fillStyle='#fff'; zoomCtx.textAlign='center';
+    zoomCtx.fillText(str+'%', zoomW/2, zoomH/2); return;
+  }
+  var R=0.05, steps=30;
+  for(var i=0;i<steps;i++) for(var j=0;j<steps;j++){
+    var u=coilU-R+(2*R)*j/(steps-1), v=coilV-R+(2*R)*i/(steps-1);
+    if(u<0||u>1||v<0||v>1) continue;
+    var sig=signalAt(u,v); if(sig.total<0.001) continue;
+    var zN=Math.min(1,sig.total*2.5);
+    zoomCtx.fillStyle=getCellColor(sig,zN);
+    zoomCtx.fillRect(j/steps*zoomW, i/steps*zoomH, zoomW/steps+1, zoomH/steps+1);
+  }
+}
+function drawPhaseHistogram(){
+  if(!hudEnabled){ histCanvas.style.display='none'; return; }
+  histCanvas.style.display='block'; histCtx.fillStyle='#0a0f1a'; histCtx.fillRect(0,0,histW,histH);
+  var sig=signalAt(coilU,coilV); if(sig.total<0.001) return;
+  var bars=10, mc=getMetalClass(sig), col=METAL_COLORS[mc]?METAL_COLORS[mc].base:[150,150,150];
+  for(var i=0;i<bars;i++){
+    var val=Math.max(0, Math.sin(2*Math.PI*i/bars + sig.phase*Math.PI/2))*sig.total, bh=Math.min(histH-4, val*80);
+    histCtx.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';
+    histCtx.fillRect(i*histW/bars+1, histH-bh-2, histW/bars-2, bh);
+  }
+  var st=getComputedStyle(document.body); histCtx.strokeStyle=st.getPropertyValue('--accent');
+  histCtx.beginPath(); histCtx.moveTo(histW/2,0); histCtx.lineTo(histW/2,histH); histCtx.stroke();
+}
+function updateHUD(){
+  var sig=micSystem.active ? signalAt(0.5,0.5) : signalAt(coilU,coilV),
+        str=Math.min(100,Math.round(sig.total*100)), mc=getMetalClass(sig), pd=Math.round(sig.phase*90);
+  if(mc && str>=1){
+    var m=METAL_COLORS[mc];
+    $('metalValue').textContent=m?m.name:'—';
+    $('metalValue').style.color='rgb('+m.base[0]+','+m.base[1]+','+m.base[2]+')';
+    $('strengthValue').textContent=str+'%'; $('phaseValue').textContent=pd+'°'; $('depthValue').textContent=sig.depth+' cm';
+  } else {
+    $('metalValue').textContent='—'; $('metalValue').style.color='';
+    $('strengthValue').textContent='— %'; $('phaseValue').textContent='— °'; $('depthValue').textContent='— cm';
+  }
+}
+
+// Detection
+var isAbove=false, lastMetal=null, lastStr=0; var flash=$('detection-flash');
+function showFlash(txt,col){
+  flash.textContent=txt; flash.style.background='rgba('+col[0]+','+col[1]+','+col[2]+',0.95)';
+  flash.classList.add('show'); setTimeout(function(){flash.classList.remove('show')},600);
+}
+function checkDetection(){
+  var sig=micSystem.active ? signalAt(0.5,0.5) : signalAt(coilU,coilV),
+        str=Math.min(100,Math.round(sig.total*100)), mc=getMetalClass(sig), pd=Math.round(sig.phase*90);
+  
+  if(mc==='rock'||mc==='junk'){ if(str<50){ isAbove=false; lastMetal=null; return; } }
+  if(!mc || str<voiceThreshold){ isAbove=false; lastMetal=null; return; }
+  
+  var above=str>=voiceThreshold, jc=above&&!isAbove, mc2=above&&mc!==lastMetal, sc=above&&Math.abs(str-lastStr)>=10;
+  
+  if(jc||mc2||sc){
+    var nm=METAL_COLORS[mc]?METAL_COLORS[mc].name:'Metal', col=METAL_COLORS[mc]?METAL_COLORS[mc].base:[100,100,100];
+    showFlash(nm+' '+str+'%', col);
+    if(vibrateEnabled) vibrationSystem.vibrate(mc);
+    if(ttsEnabled) audioSystem.speak(nm+' '+str+' procent', mc);
+    
+    // ✅ DODATKOWA WERYFIKACJA: Sprawdź czy częstotliwość jest zablokowana przed zapisem do historii
+    var currentFreq = micSystem.active && micSystem.getData() ? micSystem.getData().freqHz : 0;
+    if(!isFrequencyBlocked(currentFreq)){
+      historySystem.add({ metal:mc, metalName:nm, strength:str, depth:sig.depth, phase:pd, freqHz: currentFreq });
+    }
+    
+    lastMetal=mc; lastStr=str;
+  }
+  isAbove=above; if(!above){ lastMetal=null; lastStr=0; }
+}
+
+// Main loop
+function render(){
+  drawGrid();
+  if(!micSystem.active){
+    var R=0.12, steps=22;
+    for(var i=0;i<steps;i++) for(var j=0;j<steps;j++){
+      var u=coilU-R+(2*R)*j/(steps-1), v=coilV-R+(2*R)*i/(steps-1);
+      if(u<0||u>1||v<0||v>1) continue;
+      var sig=signalAt(u,v); if(sig.total<0.001) continue;
+      var zN=Math.min(1,sig.total*2.5), zH=Math.pow(zN,0.5), du=2*R/steps, dv=2*R/steps,
+            p00=toPoint(u,v,zH), p10=toPoint(u+du,v,zH), p11=toPoint(u+du,v+dv,zH), p01=toPoint(u,v+dv,zH);
+      ctx.beginPath(); ctx.moveTo(p00.x,p00.y); ctx.lineTo(p10.x,p10.y); ctx.lineTo(p11.x,p11.y); ctx.lineTo(p01.x,p01.y); ctx.closePath();
+      ctx.fillStyle=getCellColor(sig,zN); ctx.fill();
+    }
+  }
+  drawCoilAndMicViz(); drawZoomView(); drawPhaseHistogram(); updateHUD(); checkDetection();
+  if(micSystem.active){ var data=micSystem.getData(); drawSpectrogram(data); }
+  requestAnimationFrame(render);
+}
+
+// === EVENT HANDLERS ===
+var first=true, debugEl=$('debug');
+function handlePointer(e){
+  if(first){ first=false; audioSystem.unlockAudio(); debugEl.textContent='🔊 Audio aktywne!'; }
+  if(micSystem.active) return;
+  var r=canvas.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  if(my<tl.y||my>bl.y) return;
+  var v=(my-tl.y)/(bl.y-tl.y), left=lerp(tl,bl,Math.min(v,1)), right=lerp(tr,br,Math.min(v,1)), u=(mx-left.x)/(right.x-left.x);
+  if(u>=0&&u<=1){ coilU=u; coilV=Math.max(0,Math.min(1.1,v)); }
+}
+canvas.addEventListener('pointerdown', function(e){e.preventDefault();handlePointer(e);},{passive:false});
+canvas.addEventListener('pointermove', function(e){if(e.buttons){e.preventDefault();handlePointer(e);}},{passive:false});
+canvas.addEventListener('touchstart', function(e){e.preventDefault();},{passive:false});
+
+$('btnMic').onclick=function(){
+  if(micSystem.active){ micSystem.stop(); updateButton('btnMic',false); debugEl.textContent='Symulacja'; }
+  else{ micSystem.start().then(function(s){ if(s){ updateButton('btnMic',true); debugEl.textContent='Mikrofon FFT'; }}).catch(function(){}); }
+};
+$('btnTTS').onclick=function(){ ttsEnabled=!ttsEnabled; updateButton('btnTTS',ttsEnabled); localStorage.setItem('ttsEnabled',ttsEnabled); if(ttsEnabled)audioSystem.speak('Głos włączony','Au'); };
+$('btnVibrate').onclick=function(){ vibrateEnabled=!vibrateEnabled; vibrationSystem.enabled=vibrateEnabled; updateButton('btnVibrate',vibrateEnabled); localStorage.setItem('vibrateEnabled',vibrateEnabled); if(vibrateEnabled)vibrationSystem.test(); };
+$('btnGPS').onclick=function(){ gpsEnabled=!gpsEnabled; if(gpsEnabled)gpsSystem.start();else gpsSystem.stop(); updateButton('btnGPS',gpsEnabled); localStorage.setItem('gpsEnabled',gpsEnabled); };
+$('btnHUD').onclick=function(){ hudEnabled=!hudEnabled; updateButton('btnHUD',hudEnabled); localStorage.setItem('hudEnabled',hudEnabled); };
+$('btnSettings').onclick=function(){
+  $('voiceMinInput').value=voiceThreshold; $('voiceIntervalInput').value=voiceInterval;
+  $('vibrateDurationInput').value=vibrationSystem.duration; $('vibratePatternCheck').checked=vibrationSystem.usePatterns;
+  $('metalSoundsCheck').checked=audioSystem.metalSoundsEnabled; $('gpsAutoSaveCheck').checked=gpsSystem.autoSave;
+  $('globalOffsetInput').value=getCurrentProfile().globalOffset; $('noiseGateSlider').value=noiseGateThreshold;
+  $('noiseGateDisplay').textContent=noiseGateThreshold+'%'; $('biasSlider').value=detectionBias; $('biasDisplay').textContent=detectionBias;
+  $('toleranceSlider').value=detectionTolerance; $('toleranceDisplay').textContent=detectionTolerance+'%';
+  $('learnModeCheck').checked=learnMode;
+  var freqFilterCheck = $('freqFilterCheck'); if(freqFilterCheck) freqFilterCheck.checked = freqFilterEnabled;
+  for(var bandId in FREQ_BANDS){ var chk=$('band'+bandId.charAt(0).toUpperCase()+bandId.slice(1)+'Check'); if(chk) chk.checked=FREQ_BANDS[bandId].enabled; }
+  loadNonMetalPhaseInputs(); renderCalibGrid(); renderNotchFilters(); renderAllowedFreqs(); updateThemeButtons();
+  $('settingsOverlay').classList.remove('hidden');
+};
+$('btnTheme').onclick=function(){$('settingsOverlay').classList.remove('hidden');};
+$('btnExport').onclick=function(){ updateExportPreview(); $('exportOverlay').classList.remove('hidden'); };
+$('voiceThresholdSlider').oninput=function(e){ voiceThreshold=parseInt(e.target.value); $('voiceThresholdDisplay').textContent=voiceThreshold+'%'; debouncedSave('voiceThreshold',voiceThreshold); };
+$('noiseGateSlider').oninput=function(e){ noiseGateThreshold=parseInt(e.target.value); $('noiseGateDisplay').textContent=noiseGateThreshold+'%'; micSystem.noiseGateThreshold=noiseGateThreshold; debouncedSave('noiseGateThreshold',noiseGateThreshold); };
+$('biasSlider').oninput=function(e){ detectionBias=parseInt(e.target.value); $('biasDisplay').textContent=detectionBias; debouncedSave('detectionBias',detectionBias); };
+$('toleranceSlider').oninput=function(e){ detectionTolerance=parseInt(e.target.value); $('toleranceDisplay').textContent=detectionTolerance+'%'; debouncedSave('detectionTolerance',detectionTolerance); };
+
+var freqFilterCheck = $('freqFilterCheck');
+if(freqFilterCheck){
+  freqFilterCheck.onchange = function(e){
+    freqFilterEnabled = e.target.checked;
+    localStorage.setItem('freqFilterEnabled', freqFilterEnabled);
+  };
+}
+
+var btnAddAllowedFreq = $('btnAddAllowedFreq');
+if(btnAddAllowedFreq){
+  btnAddAllowedFreq.onclick = function(){
+    var val = parseInt($('allowedFreqInput').value);
+    if(val >= 50 && val <= 22000){ addAllowedFreq(val); $('allowedFreqInput').value = ''; }
+    else alert('Podaj częstotliwość 50-22000 Hz');
+  };
+}
+
+var globalOffsetInput=$('globalOffsetInput');
+if(globalOffsetInput) globalOffsetInput.onchange=function(){ getCurrentProfile().globalOffset=parseInt(this.value)||0; saveCalibrationProfiles(); };
+
+for(var bandId in FREQ_BANDS){
+  var chk=$('band'+bandId.charAt(0).toUpperCase()+bandId.slice(1)+'Check');
+  if(chk) (function(bid){ chk.onchange=function(e){ FREQ_BANDS[bid].enabled=e.target.checked; }; })(bandId);
+}
+
+var learnModeCheck=$('learnModeCheck');
+if(learnModeCheck) learnModeCheck.onchange=function(e){
+  learnMode=e.target.checked; micSystem.learnMode=learnMode;
+  if(learnMode){ var lb=$('learn-badge'); if(lb) lb.classList.add('visible'); alert('🧠 Tryb LEARN: Program uczy się tła.'); }
+  else{ var lb=$('learn-badge'); if(lb) lb.classList.remove('visible'); }
+  localStorage.setItem('learnMode', learnMode);
+};
+
+var btnResetLearn=$('btnResetLearn');
+if(btnResetLearn) btnResetLearn.onclick=function(){
+  if(confirm('Resetować nauczone dane tła?')){
+    var prof=getCurrentProfile(); prof.learnData={background:{}, learned:false, samples:0};
+    saveCalibrationProfiles(); alert('✅ Dane nauki zresetowane');
+  }
+};
+
+function resetAllData(){
+  if(confirm('⚠️ UWAGA! To usunie:\n- Wszystkie profile kalibracji\n- Historię wykryć\n- Wszystkie ustawienia\n\nCzy na pewno kontynuować?')){
+    localStorage.clear();
+    alert('✅ Wszystkie dane zostały zresetowane. Strona zostanie odświeżona.');
+    location.reload();
+  }
+}
+
+function closeSettings(){ $('settingsOverlay').classList.add('hidden'); }
+function saveSettings(){
+  voiceThreshold=parseInt($('voiceMinInput').value)||1; voiceInterval=parseInt($('voiceIntervalInput').value)||500;
+  vibrationSystem.duration=parseInt($('vibrateDurationInput').value)||100; vibrationSystem.usePatterns=$('vibratePatternCheck').checked;
+  audioSystem.metalSoundsEnabled=$('metalSoundsCheck').checked; gpsSystem.autoSave=$('gpsAutoSaveCheck').checked;
+  noiseGateThreshold=parseInt($('noiseGateSlider').value)||5; micSystem.noiseGateThreshold=noiseGateThreshold;
+  detectionTolerance=parseInt($('toleranceSlider').value)||15;
+  audioSystem.setInterval(voiceInterval); $('voiceThresholdSlider').value=voiceThreshold; $('voiceThresholdDisplay').textContent=voiceThreshold+'%';
+  localStorage.setItem('voiceThreshold',voiceThreshold); localStorage.setItem('voiceInterval',voiceInterval); localStorage.setItem('noiseGateThreshold',noiseGateThreshold); localStorage.setItem('detectionTolerance',detectionTolerance);
+  saveNonMetalPhaseInputs(); closeSettings();
+}
+function resetSettings(){ $('voiceMinInput').value=1; $('voiceIntervalInput').value=500; $('vibrateDurationInput').value=100; $('noiseGateSlider').value=5; $('toleranceSlider').value=15; alert('UI/TTS/Wibracje zresetowane. Kalibracja bez zmian.'); }
+function updateThemeButtons(){ var btns=document.querySelectorAll('.theme-btn'); for(var i=0; i<btns.length; i++){ var btn=btns[i]; if(btn.dataset.theme===currentTheme) btn.classList.add('active'); else btn.classList.remove('active'); } }
+var themeBtns=document.querySelectorAll('.theme-btn');
+for(var ti=0; ti<themeBtns.length; ti++){
+  (function(btn){ btn.onclick=function(){ currentTheme=btn.dataset.theme; document.body.dataset.theme=currentTheme; localStorage.setItem('theme',currentTheme); updateThemeButtons(); }; })(themeBtns[ti]);
+}
+
+// === HISTORY FUNCTIONS ===
+function openHistory(){
+  try{
+    var stats=historySystem.getStats();
+    if($('statTotal')) $('statTotal').textContent=stats.total;
+    if($('statGold')) $('statGold').textContent=stats.Au;
+    if($('statSilver')) $('statSilver').textContent=stats.Ag;
+    var freqStats = historySystem.getFreqStats();
+    var freqStatsList = $('freqStatsList');
+    if(freqStatsList){
+      if(freqStats && freqStats.length > 0){
+        var html = '';
+        for(var i=0; i<Math.min(freqStats.length, 7); i++){
+          var fs = freqStats[i];
+          html += '<div class="freq-stat-item"><span class="freq">📡 '+fs.freq+' Hz</span><span class="count">×'+fs.count+'</span><span class="avg">śr. '+fs.avgStrength+'%</span></div>';
+        }
+        freqStatsList.innerHTML = html;
+      } else {
+        freqStatsList.innerHTML = '<div style="color:var(--text-secondary);text-align:center;padding:8px">Brak danych</div>';
+      }
+    }
+    var list=$('historyList');
+    if(!list) return;
+    if(!historySystem.items || historySystem.items.length === 0){ list.innerHTML='<div class="history-empty">Brak wykryć</div>'; return; }
+    var html='';
+    for(var i=0; i<historySystem.items.length; i++){
+      var item=historySystem.items[i], mc=METAL_COLORS[item.metal], color=mc?'rgb('+mc.base[0]+','+mc.base[1]+','+mc.base[2]+')':'#999';
+      html+='<div class="history-item" style="border-left-color:'+color+'"><div style="flex:1"><div class="metal-name" style="color:'+color+'">'+item.metalName+'</div><div class="meta"><div>📅 '+new Date(item.time).toLocaleString()+'</div><div>📡 <strong style="color:var(--accent)">'+(item.freqHz||'—')+' Hz</strong></div>'+(item.gps?'📍 '+item.gps.lat.toFixed(4)+','+item.gps.lon.toFixed(4):'')+'</div></div><div class="strength">'+item.strength+'%</div></div>';
+    }
+    list.innerHTML=html;
+    var overlay=$('historyOverlay'); if(overlay) overlay.classList.remove('hidden');
+  } catch(e){ console.error('Błąd w openHistory:', e); }
+}
+function closeHistory(){ var o=$('historyOverlay'); if(o) o.classList.add('hidden'); }
+function clearHistory(){ if(confirm('Usunąć całą historię?')){ historySystem.clear(); var o=$('historyOverlay'); if(o&&!o.classList.contains('hidden')){openHistory();}else{var l=$('historyList');if(l)l.innerHTML='<div class="history-empty">Brak wykryć</div>';}} }
+function exportHistory(){
+  var data=historySystem.toJSON(), blob=new Blob([data],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='gwave_history_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  URL.revokeObjectURL(url); alert('Historia wyeksportowana');
+}
+
+// === EXPORT FUNCTIONS ===
+function updateExportPreview(){
+  var preview='';
+  if(currentExportFormat==='json') preview=historySystem.toJSON();
+  else if(currentExportFormat==='csv') preview=historySystem.toCSV();
+  else if(currentExportFormat==='gpx') preview=historySystem.toGPX();
+  var ta=$('exportPreview'); if(ta) ta.value=preview.length>500 ? preview.slice(0,500)+'...' : preview;
+}
+function doExport(format){
+  currentExportFormat=format;
+  var btns=document.querySelectorAll('#exportOverlay .btn');
+  for(var i=0; i<btns.length; i++){btns[i].classList.remove('active');}
+  var btn=$('export'+format.toUpperCase()); if(btn) btn.classList.add('active');
+  updateExportPreview();
+}
+function copyExport(){ var ta=$('exportPreview'); if(ta){ta.select(); document.execCommand('copy'); alert('Skopiowano do schowka');} }
+function downloadExport(){
+  var content = $('exportPreview') ? $('exportPreview').value : '';
+  var ext = currentExportFormat;
+  var mimeType = currentExportFormat==='json'?'application/json':currentExportFormat==='csv'?'text/csv':'application/gpx+xml';
+  var filename = 'gwave_export_'+new Date().toISOString().slice(0,10)+'.'+ext;
+  var blob=new Blob([content],{type:mimeType});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url); alert('Plik pobrany: '+filename);
+}
+function closeExport(){ var o=$('exportOverlay'); if(o) o.classList.add('hidden'); }
+
+var btnChooseFolder = $('btnChooseFolder');
+if(btnChooseFolder){
+  btnChooseFolder.onclick = function(){ alert('⚠️ Wybór folderu działa tylko w Chrome/Edge na komputerze.'); };
+}
+
+// === SERVICE WORKER ===
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').then(function(registration){ console.log('✅ Service Worker:', registration.scope); }).catch(function(error){ console.log('❌ SW error:', error); });
+  });
+}
+
+// === INIT ===
+function init(){
+  try{
+    resizeAll(); render();
+    setTimeout(function(){ 
+      audioSystem.updateStatus(); renderCalibGrid(); loadNonMetalPhaseInputs(); renderNotchFilters(); renderAllowedFreqs(); 
+      var f=$('freqFilterCheck'); if(f) f.checked = freqFilterEnabled;
+    }, 500);
+    console.log('✅ G-WAVE v5.1.2 +PRO - Gotowy');
+  } catch(e){ console.error('Błąd inicjalizacji:', e); }
+}
+init();
+</script>
+</body>
+</html>
